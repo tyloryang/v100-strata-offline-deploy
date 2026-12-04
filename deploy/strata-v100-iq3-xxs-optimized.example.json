@@ -39,15 +39,15 @@
   ],
   "tokenizer": "/data/strata-v100-runtime/packs/iq3_xxs/tokenizer",
   "model_name": "qwen3.8-flash-next-iq3_xxs",
-  "log": "/data/strata-v100-runtime/optimization-20261204/results-v2/mtp4_suffix3.engine.log",
+  "log": "/data/strata-v100-runtime/logs/engine-v0.2.25.log",
   "lib_dirs": [
     "/usr/local/cuda/lib64"
   ],
   "cuda": 12,
   "gpu": 0,
   "parallel": 1,
-  "host": "127.0.0.1",
-  "port": 18880,
+  "host": "0.0.0.0",
+  "port": 8800,
   "reasoning_effort": "none",
   "sampling": {
     "experimental_speed_projection": false
