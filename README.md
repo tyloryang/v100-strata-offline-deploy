@@ -24,12 +24,14 @@
 6. [云机手工操作记录](docs/手工操作记录.md)
 7. [2026-12-04 单槽优化与证据](docs/单槽优化-2026-12-04.md)
 8. [优化版 Strata 启动 JSON 示例](deploy/strata-v100-iq3-xxs-optimized.example.json)
+9. [精简四件套（Strata 0.2.25 / IQ3_XXS）部署手册](docs/部署手册.md)
 
 ## 离线包在哪里
 
-实物离线包位于原 Windows 工作区 `E:\project\v100-unlock\离线包\V100-Strata-0.1.45-20261201`，总归档约 **220.62 GiB**，需通过移动硬盘或其他受控存储传输。本 Git 仓库包含校验清单和脚本，**不包含模型、镜像和大文件分卷**；目标机无法仅凭 `git clone` 完成部署。
+本地工作区先后制作了两套离线归档（本 Git 仓库包含校验清单、配置示例与文档，**不包含模型、镜像和大文件归档**；目标机无法仅凭 `git clone` 完成部署）：
 
-包内含 IQ3_XXS、IQ3_S、专家包、MTP、Strata 镜像、FBR 源码/已编译工具、离线 Rust 依赖和历史证据。目标机上的 GPU 推理尚未进行离线部署验收。详细版本、校验、容量和执行顺序见 [离线部署](docs/离线部署.md)。
+- **2026-12-04 精简四件套（Strata 0.2.25 / 引擎 0.1.73，约 8.06 GiB）**：位于 `E:\project\v100-unlock\离线包\`，包含 `strata-v100-toolchain.tar`、`v100-strata-opt.tar.gz`、`strata-upgrade-0225.tar.gz`、`strata-v100-runtime.tar.gz`，配合目标机 `/data/models/IQ3_XXS` 两片 GGUF（70.63 GiB）使用；解压后通过包内脚本离线生成 `tokenizer/` 与 39.97 GiB `experts.bin`，已在云机完成恢复启动验证，详见 [部署手册](docs/部署手册.md) 与 [离线部署第 8 章](docs/离线部署.md#8-2026-12-04-精简四件套strata-0225--iq3_xxs恢复与排障实录)。
+- **2026-12-01 完整分卷包（Strata 0.1.45，约 220.62 GiB）**：包含 IQ3_XXS、IQ3_S、两套预生成专家包、MTP、镜像、FBR 源码/离线 Rust 依赖与历史证据；异机 GPU 推理仍须在目标机现场验收，详见 [离线部署第 1–7 章](docs/离线部署.md)。
 
 ## 项目结构
 
