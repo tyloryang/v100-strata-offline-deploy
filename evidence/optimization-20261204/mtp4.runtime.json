@@ -1,0 +1,90 @@
+{
+  "health": {
+    "status": "ok",
+    "max_context": 262144,
+    "model": "qwen3.8-flash-next-iq3_xxs",
+    "family": null,
+    "images": false,
+    "api_key": true,
+    "image_generation": false,
+    "loaded": true,
+    "service": "strata"
+  },
+  "status": {
+    "service": "strata",
+    "model": "qwen3.8-flash-next-iq3_xxs",
+    "loaded": true,
+    "auto_load": true,
+    "structured_output": {
+      "formats": [
+        "json_object",
+        "json_schema"
+      ],
+      "method": "prompt_and_validate",
+      "constrained_decoding": false,
+      "stream_buffered": true
+    },
+    "engine": "0.1.73",
+    "started": 1796377469,
+    "uptime_s": 0,
+    "cache_max_tokens": 262144,
+    "context": {
+      "native": 262144,
+      "max_positions": 262144
+    },
+    "concurrency": {
+      "serving": 1,
+      "requested": 1
+    },
+    "dialects": [
+      "/v1/chat/completions",
+      "/v1/messages",
+      "/v1/responses"
+    ],
+    "vision": {
+      "enabled": false,
+      "available": false,
+      "error": null
+    },
+    "image_generation": {
+      "enabled": false
+    },
+    "activity": {
+      "requests": 0,
+      "in_flight": 0,
+      "last_request_at": null
+    },
+    "last_timings": null,
+    "vram": {
+      "elastic": false
+    },
+    "machine": {
+      "at": 1796377470,
+      "gpu": {
+        "name": "Tesla V100-SXM2-32GB",
+        "used_mib": 31317.0,
+        "total_mib": 32768.0,
+        "util_pct": 53,
+        "temp_c": 39,
+        "power_w": 63.798
+      },
+      "ram": {
+        "used_gib": 24.8,
+        "total_gib": 47.0
+      }
+    }
+  },
+  "engine_metrics": {
+    "spec": 12,
+    "mtp_max": 4,
+    "lookup": 3,
+    "drafting": "mtp",
+    "expert_slots": 12782,
+    "expert_cache_mib": 21253,
+    "vram_free_mib": 1633,
+    "kv": "int8",
+    "prefill_cap": 1024,
+    "pool_workers": 8,
+    "pcie_frac": "0.10"
+  }
+}

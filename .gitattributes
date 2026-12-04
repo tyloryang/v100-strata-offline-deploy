@@ -4,4 +4,5 @@
 *.jsonl text eol=lf
 *.yml text eol=lf
 *.md text eol=lf
+*.log text eol=lf
 *SHA256SUMS text eol=lf

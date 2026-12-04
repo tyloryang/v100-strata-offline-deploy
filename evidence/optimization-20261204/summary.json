@@ -1,0 +1,93 @@
+{
+  "baseline": {
+    "requests": 7,
+    "decode_p50": 59.6657,
+    "decode_min": 32.6898,
+    "decode_max": 73.9653,
+    "ttft_p50": 0.738342,
+    "ttft_p95": 1.594595,
+    "tpot_p50": 16.76,
+    "latency_p50": 4.916256,
+    "draft_proposed": 1147,
+    "draft_accepted": 793
+  },
+  "mtp4": {
+    "requests": 7,
+    "decode_p50": 80.6545,
+    "decode_min": 45.3734,
+    "decode_max": 91.0462,
+    "ttft_p50": 0.698764,
+    "ttft_p95": 0.812909,
+    "tpot_p50": 12.3986,
+    "latency_p50": 3.861848,
+    "draft_proposed": 1524,
+    "draft_accepted": 1057,
+    "decode_change_pct": 35.17732968858154
+  },
+  "mtp2_suffix3": {
+    "requests": 7,
+    "decode_p50": 77.2025,
+    "decode_min": 49.7927,
+    "decode_max": 82.2682,
+    "ttft_p50": 0.576004,
+    "ttft_p95": 0.88311,
+    "tpot_p50": 12.953,
+    "latency_p50": 3.890318,
+    "draft_proposed": 1031,
+    "draft_accepted": 788,
+    "decode_change_pct": 29.39176109557082
+  },
+  "mtp4_suffix3": {
+    "requests": 7,
+    "decode_p50": 90.7747,
+    "decode_min": 50.6534,
+    "decode_max": 98.3318,
+    "ttft_p50": 0.51936,
+    "ttft_p95": 0.623402,
+    "tpot_p50": 11.0163,
+    "latency_p50": 3.325185,
+    "draft_proposed": 1591,
+    "draft_accepted": 1093,
+    "decode_change_pct": 52.138833534174566
+  },
+  "promoted-live": {
+    "requests": 3,
+    "decode_p50": 85.4057,
+    "decode_min": 47.8234,
+    "decode_max": 86.7117,
+    "ttft_p50": 0.553241,
+    "ttft_p95": 0.703715,
+    "tpot_p50": 11.7088,
+    "latency_p50": 3.498397,
+    "draft_proposed": 676,
+    "draft_accepted": 449,
+    "decode_change_pct": 43.14036372656316
+  },
+  "hardware": {
+    "samples": 78,
+    "gpu_peak_c": 48.0,
+    "hbm_peak_c": 47.0,
+    "memory_clock_mhz": [
+      1053.0
+    ],
+    "ecc_ce_peak": 0.0,
+    "ecc_ue_peak": 0.0,
+    "xid_count": 0,
+    "reset_values": [
+      "no"
+    ]
+  },
+  "runtime_after_apply": {
+    "spec": 12,
+    "mtp_max": 4,
+    "lookup": 3,
+    "drafting": "mtp",
+    "expert_slots": 12782,
+    "expert_cache_mib": 21253,
+    "vram_free_mib": 1633,
+    "kv": "int8",
+    "prefill_cap": 1024,
+    "pool_workers": 8,
+    "pcie_frac": "0.10"
+  }
+}
