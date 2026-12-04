@@ -1,0 +1,8 @@
+*.pyc
+__pycache__/
+.env
+*.private.json
+config-compose.json
+*.tar
+*.tar.gz
+*.tar.p[0-9][0-9][0-9]

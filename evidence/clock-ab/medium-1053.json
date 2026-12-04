@@ -1,0 +1,19 @@
+{
+  "ok": true,
+  "err": null,
+  "ttft_s": 1.23,
+  "total_s": 4.883,
+  "prompt_tokens": 943,
+  "reused_tokens": 0,
+  "read_tokens": 943,
+  "generated_tokens": 256,
+  "prompt_tps": 782.8,
+  "prompt_tps_source": "engine",
+  "decode_tps": 69.8,
+  "decode_tps_source": "engine",
+  "prompt_ms": 1204.7,
+  "decode_ms": 3668.7,
+  "drafts_offered": 131,
+  "drafts_accepted": 100,
+  "answer_sample": "# 压测监控数据分析报告\n\n## 一、数据观察（Observations）\n\n基于提供的27个采样点数据，我们首先对原始观测值进行客观描述，不进行任何因果推断。\n\n**负载趋势：** 请求量从采样点0"
+}

@@ -1,0 +1,95 @@
+{
+  "model": "qwen3.8-flash-next-iq3_xxs",
+  "results": [
+    {
+      "ok": true,
+      "err": null,
+      "ttft_s": 0.647,
+      "total_s": 2.885,
+      "prompt_tokens": 64,
+      "reused_tokens": 0,
+      "read_tokens": 64,
+      "generated_tokens": 128,
+      "prompt_tps": 102.4,
+      "prompt_tps_source": "engine",
+      "decode_tps": 56.7,
+      "decode_tps_source": "engine",
+      "prompt_ms": 624.7,
+      "decode_ms": 2256.0,
+      "drafts_offered": 64,
+      "drafts_accepted": 48,
+      "answer_sample": "Linux 的页缓存（Page Cache）是内核为了加速文件访问而建立的一块内存区域，它充当了磁盘与应用程序之间的“高速缓冲区”。对于初学者而言，理解这一机制的关键在于明白：磁盘读取速度远慢于内存访问速度，因此将频繁访问的数据保留在内存中，能显著提升系统性能。\n\n首先，我们需要区分顺序读和随机读对页缓存的不同影响。*"
+    },
+    {
+      "ok": true,
+      "err": null,
+      "ttft_s": 0.521,
+      "total_s": 2.373,
+      "prompt_tokens": 63,
+      "reused_tokens": 0,
+      "read_tokens": 63,
+      "generated_tokens": 128,
+      "prompt_tps": 125.8,
+      "prompt_tps_source": "engine",
+      "decode_tps": 68.5,
+      "decode_tps_source": "engine",
+      "prompt_ms": 500.9,
+      "decode_ms": 1868.3,
+      "drafts_offered": 65,
+      "drafts_accepted": 47,
+      "answer_sample": "对于后端工程师而言，深入理解大语言模型（LLM）或实时数据流的 HTTP 流式响应性能指标至关重要。这不仅仅是简单的“快慢”问题，而是涉及用户体验与系统吞吐量的复杂权衡。我们需要从三个核心维度来拆解测量方法：首 Token 延迟、输出速度和总耗时。\n\n首先，**首 Token 延迟（Time to First Toke"
+    },
+    {
+      "ok": true,
+      "err": null,
+      "ttft_s": 0.527,
+      "total_s": 2.316,
+      "prompt_tokens": 67,
+      "reused_tokens": 0,
+      "read_tokens": 67,
+      "generated_tokens": 128,
+      "prompt_tps": 131.8,
+      "prompt_tps_source": "engine",
+      "decode_tps": 70.9,
+      "decode_tps_source": "engine",
+      "prompt_ms": 508.5,
+      "decode_ms": 1804.3,
+      "drafts_offered": 56,
+      "drafts_accepted": 43,
+      "answer_sample": "在本地运行大语言模型时，GPU显存、主机内存与SSD构成了一个层级分明的存储体系，它们各自承担着不同的关键角色，共同决定了推理的性能上限。首先，在模型加载阶段，权重数据通常存储在SSD中。当用户启动服务时，系统会将庞大的模型参数从慢速的SSD读取到速度较快的主机内存（RAM）中作为缓冲，随后再传输至高速但容量有限的GP"
+    }
+  ],
+  "summary": {
+    "ttft_s": {
+      "median": 0.527,
+      "min": 0.521,
+      "max": 0.647,
+      "n": 3
+    },
+    "prompt_tps": {
+      "median": 125.8,
+      "min": 102.4,
+      "max": 131.8,
+      "n": 3
+    },
+    "decode_tps": {
+      "median": 68.5,
+      "min": 56.7,
+      "max": 70.9,
+      "n": 3
+    },
+    "total_s": {
+      "median": 2.373,
+      "min": 2.316,
+      "max": 2.885,
+      "n": 3
+    },
+    "generated_tokens": {
+      "median": 128,
+      "min": 128,
+      "max": 128,
+      "n": 3
+    },
+    "mode": "clock-ab.elCniz-1053"
+  }
+}

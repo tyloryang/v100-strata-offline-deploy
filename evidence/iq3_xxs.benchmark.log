@@ -1,0 +1,12 @@
+{"concurrency": 2, "round": 1, "successful": 2, "failed": 0, "batch_wall_s": 46.893, "completion_tokens": 512, "batch_throughput_tps": 10.919, "reported_slots": 8}
+{"concurrency": 2, "round": 2, "successful": 2, "failed": 0, "batch_wall_s": 27.428, "completion_tokens": 512, "batch_throughput_tps": 18.667, "reported_slots": 8}
+{"concurrency": 2, "round": 3, "successful": 2, "failed": 0, "batch_wall_s": 30.194, "completion_tokens": 512, "batch_throughput_tps": 16.957, "reported_slots": 8}
+{"concurrency": 4, "round": 1, "successful": 4, "failed": 0, "batch_wall_s": 47.852, "completion_tokens": 1024, "batch_throughput_tps": 21.399, "reported_slots": 8}
+{"concurrency": 4, "round": 2, "successful": 4, "failed": 0, "batch_wall_s": 52.969, "completion_tokens": 1024, "batch_throughput_tps": 19.332, "reported_slots": 8}
+{"concurrency": 4, "round": 3, "successful": 4, "failed": 0, "batch_wall_s": 48.29, "completion_tokens": 1024, "batch_throughput_tps": 21.205, "reported_slots": 8}
+{"concurrency": 6, "round": 1, "successful": 6, "failed": 0, "batch_wall_s": 58.186, "completion_tokens": 1536, "batch_throughput_tps": 26.398, "reported_slots": 8}
+{"concurrency": 6, "round": 2, "successful": 6, "failed": 0, "batch_wall_s": 60.759, "completion_tokens": 1536, "batch_throughput_tps": 25.28, "reported_slots": 8}
+{"concurrency": 6, "round": 3, "successful": 6, "failed": 0, "batch_wall_s": 65.837, "completion_tokens": 1536, "batch_throughput_tps": 23.33, "reported_slots": 8}
+{"concurrency": 8, "round": 1, "successful": 8, "failed": 0, "batch_wall_s": 70.396, "completion_tokens": 2048, "batch_throughput_tps": 29.093, "reported_slots": 8}
+{"concurrency": 8, "round": 2, "successful": 8, "failed": 0, "batch_wall_s": 74.789, "completion_tokens": 2048, "batch_throughput_tps": 27.384, "reported_slots": 8}
+{"concurrency": 8, "round": 3, "successful": 8, "failed": 0, "batch_wall_s": 76.736, "completion_tokens": 2048, "batch_throughput_tps": 26.689, "reported_slots": 8}

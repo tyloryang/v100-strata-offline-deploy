@@ -1,0 +1,14 @@
+{
+  "checked_utc": "2026-12-03T15:06:37.285935+00:00",
+  "http_status": 200,
+  "loaded": true,
+  "model": "qwen3.8-flash-next-iq3_xxs",
+  "engine": "0.1.45",
+  "max_context": 229376,
+  "reported_slots": 8,
+  "reported_requested_slots": 8,
+  "expected_model": "qwen3.8-flash-next-iq3_xxs",
+  "expected_context": 229376,
+  "expected_slots": 8,
+  "compatible": true
+}

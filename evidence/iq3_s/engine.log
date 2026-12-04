@@ -1,0 +1,527 @@
+[strata] 2026-12-03 15:17:46 engine started: /data/Strata/engine-cuda12/strata --serve --pack /data/strata-v100-runtime/packs/iq3_s --native /data/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00001-of-00002.gguf --ple-gguf /data/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf --expert-profile /data/Strata/data/expert-profile.bin --expert-cache auto --prefill auto:12288 --prompt-cache-every 16384 --short-read 256 --ple-io mmap --spec 4 --spec-min-p 0.5 --mtp /data/strata-v100-runtime/mtp/rt --suffix-draft 3 --max-context 229376 --kv-resident 32768 --kv int8 --conversation-cache-mib 0 --batch 8 --resident-experts --vram-reserve-mib 1536 --pool-workers 8 --control-vector-scaled /data/Strata/data/experimental-speed-projection/Qwen3.8-Flash-Next-experimental-speed-projection.gguf:1.0 --control-vector-layer-range 4 44 --cvec-mode project --cvec-dir per-layer
+strata generate: memory guard: limit 40.0 GiB (source: cgroup), current 0.3 GiB, reclaimable cache credited 0.0 GiB; available 39.8 GiB (MemAvailable 44.4 GiB), floor 2560 MiB
+strata generate: PCIe probe: 7.7 GB/s host->device (best of 7.6 7.7 7.5 7.3) -> pcie_frac 0.21 (default 0.55)
+strata generate: this CPU has no AVX-512: the expert kernels run on AVX-2 (multi-token for the i-quant gate/up rows)
+strata generate: native pack: /data/strata-v100-runtime/packs/iq3_s experts (largest blob 2.66 MB), token embedding IQ4_XS in mapped host memory (322 MiB, 0.6 s)
+strata generate: 1466 MiB of weights loaded from /data/strata-v100-runtime/packs/iq3_s in 1.7 s (302 canonical tensors skipped: served natively)
+strata generate: 300 native projection matrices, 2018.88 MiB of weights, in 4.0 s
+strata generate: control vector mode = project, dir = per-layer, layers 4..44 (41 steered)
+strata generate: profile /data/Strata/data/expert-profile.bin: 24576 ranked pairs, built for 24576 slots
+strata generate: KV streaming: 32768 of 229376 cells per QSA layer in VRAM, the K/V in 2.71 GiB of pinned RAM
+strata generate: PLE on, table 320001536 rows of /data/models/IQ3_S/Qwen3.8-Flash-Next-GSQ-RCO-IQ3_S-00002-of-00002.gguf
+strata generate: --batch: 8 slot sessions on CUDA0 (0.89 GiB each); 19.64 GiB free
+strata generate: --batch 8: the slot sessions take 7.14 GiB of VRAM on CUDA0 that the expert cache would otherwise hold
+strata mtp: draft layer loaded, 835 MiB of VRAM (experts 675, dense 111), files read in 1.06 s (743 MiB/s)
+strata generate: experimental native Q5_K head, 521472000 bytes, in 0.6 s
+strata generate: GPU 0: Tesla V100-SXM2-32GB, compute capability 7.0
+strata generate: experts via mmap (--mmap-experts; the A/B arm of R2.1)
+strata generate: GPU host-callback thread started before host-core pinning
+strata generate: CPU pool tasks/phase: 27 (automatic), participating threads: 9
+strata generate: 8 pool workers on logical processors 2,4,6,8,10,12,14, the host thread on 0 (draining too) (--host-core first)
+strata aux cpus: threads that are neither pool workers nor the host go to CPUs 1 (off at start; a request's aux_cpus=1 turns it on)
+strata generate: expert cache auto: 18.33 GiB free, 1536 MiB reserved (+218 MiB for the draft head) -> 6701 slots
+strata generate: expert cache 8760 slots, 16.62 GiB of VRAM; policy is
+strata generate: the GPU computes the experts in the cache; it rounds differently from the CPU,
+                 so a reply can differ slightly from a run without the cache (same quality:
+                 bench/results/2026-09-27-cache-parity).
+                 PROFILE, ranked by routing frequency, no eviction.
+strata generate: the profile fill asks for 256 pairs ahead (STRATA_FILL_AHEAD)
+strata generate: pre-filled 8760 of 8760 slots from the profile in 17.9 s (999 MB/s); slot 0 verified
+strata generate: R4 hit path ON - resident experts are computed on the GPU
+strata generate: 8 expert-pool workers + the host thread
+strata generate: session is up (engine 0.1.45)
+strata generate: token graph hit path: 8760 resident experts, decided on the device
+FileExpertSource: room for the complement: 0.00 GiB (1.36 GiB available RAM minus 2 GiB headroom and a 0.25 GiB margin)
+strata generate: WARNING: the resident RAM mode does not fit (FileExpertSource: resident complement 30.22 GiB exceeds available RAM (1.36 GiB) minus the 2 GiB safety headroom; 44.2 GiB of the RAM is file cache (earlier runs' model files, which Linux gives back on demand - 'free' showing little is normal). If the start still fails, free it with: sync; echo 1 | sudo tee /proc/sys/vm/drop_caches   (or start strata serve with STRATA_DROP_CACHE_ON_EXIT=1 so it releases its model files when it stops); FileExpertSource: available memory cannot hold any expert of the complement); the experts the GPU does not hold are read from the model folder through the OS file cache (--mmap-experts), which is slower when the RAM cannot keep them
+strata serve: prompt chunk auto: 8192 tokens, a 96-slot ring
+strata serve: the prompt path borrows 1917 CUDA0 cache slots (3.63 GiB)
+strata hc: CUDA0: the hyper-connection read runs as staged (the norm per token and stream, the down projection's activations staged ahead by cp.async); checked bit for bit against the plain read on this card (STRATA_HC_SPLIT=1 or 0 for the earlier ones)
+strata verify: window up to 8 tokens, 87.3 MiB of device buffers
+strata mtp: draft head over 106299 tokens (212.9 MiB)
+strata verify: batch windows of up to 8 sequences (layers [0, 48))
+strata serve: adaptive overlap: off (STRATA_ADAPT_OVERLAP=1 turns it on)
+strata serve: 1291 MiB of VRAM free with everything loaded
+strata verify: capturing the 6-token window (1291 MiB of VRAM free)
+strata verify: captured the 6-token window (upload no error, sync no error)
+strata verify: capturing the 3-token window (1269 MiB of VRAM free)
+strata verify: captured the 3-token window (upload no error, sync no error)
+strata verify: capturing the 1-token window (1249 MiB of VRAM free)
+strata verify: captured the 1-token window (upload no error, sync no error)
+strata verify: capturing the 4-token window (1227 MiB of VRAM free)
+strata verify: captured the 4-token window (upload no error, sync no error)
+strata serve: prompt 88 tokens = 0 reused + 88 read in 18643 ms (4.7 tok/s), 5 generated in 639 ms (7.8 tok/s), drafts accepted 3 of 3, 1 checkpoints
+strata serve: decode expert cache hit rate: 66.8% (1604 hits / 2400 lookups)
+strata serve: expert tiers: GPU 1604 hits this request; since the start RAM 0 blobs, files 0 blobs 41964.8 MB read
+strata serve: file tier I/O this request: the OS read 56290.9 MB from storage (10334 major faults) for 41964.8 MB of expert reads
+strata serve: KV streaming: 97.92% of 13248 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 0 takes 93 tokens (copied in 121.2 ms)
+strata serve: prompt 93 tokens = 92 reused + 1 read in 0 ms (10655.6 tok/s), 1 generated in 310 ms (3.2 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 69.6% (334 hits / 480 lookups)
+strata serve: expert tiers: GPU 334 hits this request; since the start RAM 0 blobs, files 0 blobs 42263.7 MB read
+strata serve: file tier I/O this request: the OS read 274.1 MB from storage (261 major faults) for 298.9 MB of expert reads
+strata serve: KV streaming: 97.87% of 13536 block reads hit VRAM, 1.2 MiB read from RAM
+strata verify: captured the batch window over slots 0
+strata verify: capturing the 2-token window (1183 MiB of VRAM free)
+strata verify: captured the 2-token window (upload no error, sync no error)
+strata batch: slot 1 takes 87 tokens (copied in 114.0 ms)
+strata serve: prompt 87 tokens = 0 reused + 87 read in 11017 ms (7.9 tok/s), 1 generated in 147 ms (6.8 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 67.7% (325 hits / 480 lookups)
+strata serve: expert tiers: GPU 325 hits this request; since the start RAM 0 blobs, files 0 blobs 65627.5 MB read
+strata serve: file tier I/O this request: the OS read 20060.9 MB from storage (7810 major faults) for 23363.8 MB of expert reads
+strata serve: KV streaming: 97.78% of 11880 block reads hit VRAM, 1.1 MiB read from RAM
+strata verify: captured the batch window over slots 0,1
+strata verify: captured the batch window over slots 1
+strata batch: 256 windows, avg 1.97 rows, 213.02 ms/window = run 204.05 (CUDA0 GPU-reach wait 17.05 + CPU experts 214.68) + commit 1.10 + emit 0.02 + adapt wait 7.85; per stage (ms/window): CUDA0 wait 17.05 + pool 214.68; per layer-window: CPU experts 3.17, VRAM hits 19.20, PCIe 0.00; routed entries per window: VRAM 921.4 (83.0%), PCIe 0.0 (0.0%), CPU 188.6 (17.0%); adaptive tier: 64 rounds, 3871 experts swapped in; 7.7 rows/s over 65817 ms of wall time (admissions included)
+strata serve: prompt 89 tokens = 0 reused + 89 read in 11380 ms (7.8 tok/s), 5 generated in 180 ms (27.8 tok/s), drafts accepted 3 of 3, 1 checkpoints
+strata serve: decode expert cache hit rate: 94.3% (2264 hits / 2400 lookups)
+strata serve: expert tiers: GPU 2264 hits this request; since the start RAM 0 blobs, files 0 blobs 146038.9 MB read
+strata serve: file tier I/O this request: the OS read 74526.4 MB from storage (63023 major faults) for 80411.4 MB of expert reads
+strata serve: KV streaming: 97.87% of 13536 block reads hit VRAM, 1.2 MiB read from RAM
+strata batch: slot 2 takes 94 tokens (copied in 136.7 ms)
+strata serve: prompt 94 tokens = 93 reused + 1 read in 0 ms (11487.0 tok/s), 1 generated in 64 ms (15.6 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 95.8% (460 hits / 480 lookups)
+strata serve: expert tiers: GPU 460 hits this request; since the start RAM 0 blobs, files 0 blobs 146078.2 MB read
+strata serve: file tier I/O this request: the OS read 56.4 MB from storage (74 major faults) for 39.2 MB of expert reads
+strata serve: KV streaming: 97.92% of 13824 block reads hit VRAM, 1.2 MiB read from RAM
+strata verify: captured the batch window over slots 2
+strata batch: slot 3 takes 83 tokens (copied in 118.9 ms)
+strata serve: prompt 83 tokens = 0 reused + 83 read in 7619 ms (10.9 tok/s), 1 generated in 107 ms (9.4 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 90.4% (434 hits / 480 lookups)
+strata serve: expert tiers: GPU 434 hits this request; since the start RAM 0 blobs, files 0 blobs 160652.1 MB read
+strata serve: file tier I/O this request: the OS read 13490.8 MB from storage (6520 major faults) for 14574.0 MB of expert reads
+strata serve: KV streaming: 97.87% of 11988 block reads hit VRAM, 1.0 MiB read from RAM
+strata verify: captured the batch window over slots 2,3
+strata verify: captured the batch window over slots 3
+strata batch: 256 windows, avg 1.97 rows, 172.73 ms/window = run 166.84 (CUDA0 GPU-reach wait 17.85 + CPU experts 171.58) + commit 1.10 + emit 0.02 + adapt wait 4.76; per stage (ms/window): CUDA0 wait 17.85 + pool 171.58; per layer-window: CPU experts 1.93, VRAM hits 20.60, PCIe 0.00; routed entries per window: VRAM 988.8 (89.7%), PCIe 0.0 (0.0%), CPU 113.7 (10.3%); adaptive tier: 64 rounds, 2170 experts swapped in; 9.7 rows/s over 52066 ms of wall time (admissions included)
+strata serve: prompt 86 tokens = 0 reused + 86 read in 11351 ms (7.6 tok/s), 1 generated in 34 ms (29.7 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 90.8% (436 hits / 480 lookups)
+strata serve: expert tiers: GPU 436 hits this request; since the start RAM 0 blobs, files 0 blobs 211806.4 MB read
+strata serve: file tier I/O this request: the OS read 60396.2 MB from storage (57508 major faults) for 51154.3 MB of expert reads
+strata serve: KV streaming: 97.73% of 11616 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 4 takes 87 tokens (copied in 132.2 ms)
+strata serve: prompt 87 tokens = 86 reused + 1 read in 0 ms (12996.6 tok/s), 1 generated in 246 ms (4.1 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 76.5% (367 hits / 480 lookups)
+strata serve: expert tiers: GPU 367 hits this request; since the start RAM 0 blobs, files 0 blobs 212037.6 MB read
+strata serve: file tier I/O this request: the OS read 260.1 MB from storage (270 major faults) for 231.2 MB of expert reads
+strata serve: KV streaming: 97.78% of 11880 block reads hit VRAM, 1.1 MiB read from RAM
+strata verify: captured the batch window over slots 4
+strata batch: slot 5 takes 88 tokens (copied in 135.0 ms)
+strata serve: prompt 88 tokens = 0 reused + 88 read in 8329 ms (10.6 tok/s), 1 generated in 27 ms (37.3 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 91.5% (439 hits / 480 lookups)
+strata serve: expert tiers: GPU 439 hits this request; since the start RAM 0 blobs, files 0 blobs 225855.3 MB read
+strata serve: file tier I/O this request: the OS read 12989.6 MB from storage (6985 major faults) for 13817.7 MB of expert reads
+strata serve: KV streaming: 97.83% of 12144 block reads hit VRAM, 1.1 MiB read from RAM
+strata verify: captured the batch window over slots 4,5
+strata verify: captured the batch window over slots 5
+strata batch: 256 windows, avg 1.99 rows, 176.56 ms/window = run 170.10 (CUDA0 GPU-reach wait 17.94 + CPU experts 178.54) + commit 1.11 + emit 0.02 + adapt wait 5.33; per stage (ms/window): CUDA0 wait 17.94 + pool 178.54; per layer-window: CPU experts 1.95, VRAM hits 20.93, PCIe 0.00; routed entries per window: VRAM 1004.4 (89.7%), PCIe 0.0 (0.0%), CPU 114.9 (10.3%); adaptive tier: 64 rounds, 2423 experts swapped in; 9.5 rows/s over 53696 ms of wall time (admissions included)
+strata serve: prompt 89 tokens = 0 reused + 89 read in 11526 ms (7.7 tok/s), 1 generated in 116 ms (8.6 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 89.4% (429 hits / 480 lookups)
+strata serve: expert tiers: GPU 429 hits this request; since the start RAM 0 blobs, files 0 blobs 279511.6 MB read
+strata serve: file tier I/O this request: the OS read 63887.5 MB from storage (61156 major faults) for 53656.2 MB of expert reads
+strata serve: KV streaming: 97.78% of 12420 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 6 takes 90 tokens (copied in 128.7 ms)
+strata serve: prompt 90 tokens = 89 reused + 1 read in 0 ms (6828.4 tok/s), 1 generated in 281 ms (3.6 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 75.4% (362 hits / 480 lookups)
+strata serve: expert tiers: GPU 362 hits this request; since the start RAM 0 blobs, files 0 blobs 279752.3 MB read
+strata serve: file tier I/O this request: the OS read 270.5 MB from storage (278 major faults) for 240.8 MB of expert reads
+strata serve: KV streaming: 97.83% of 12696 block reads hit VRAM, 1.1 MiB read from RAM
+strata verify: captured the batch window over slots 6
+strata batch: slot 7 takes 85 tokens (copied in 124.5 ms)
+strata serve: prompt 85 tokens = 0 reused + 85 read in 7297 ms (11.6 tok/s), 1 generated in 37 ms (26.7 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 90.8% (436 hits / 480 lookups)
+strata serve: expert tiers: GPU 436 hits this request; since the start RAM 0 blobs, files 0 blobs 292199.0 MB read
+strata serve: file tier I/O this request: the OS read 13491.3 MB from storage (7286 major faults) for 12446.7 MB of expert reads
+strata serve: KV streaming: 97.67% of 11352 block reads hit VRAM, 1.1 MiB read from RAM
+strata verify: captured the batch window over slots 6,7
+strata batch: slot 0 takes 88 tokens (copied in 100.1 ms)
+strata serve: prompt 88 tokens = 0 reused + 88 read in 4974 ms (17.7 tok/s), 1 generated in 19 ms (53.6 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 90.8% (436 hits / 480 lookups)
+strata serve: expert tiers: GPU 436 hits this request; since the start RAM 0 blobs, files 0 blobs 305268.7 MB read
+strata serve: file tier I/O this request: the OS read 6822.8 MB from storage (4527 major faults) for 13069.6 MB of expert reads
+strata serve: KV streaming: 97.83% of 12144 block reads hit VRAM, 1.1 MiB read from RAM
+strata verify: captured the batch window over slots 0,6,7
+strata batch: slot 1 takes 83 tokens (copied in 100.4 ms)
+strata serve: prompt 83 tokens = 0 reused + 83 read in 2622 ms (31.7 tok/s), 1 generated in 75 ms (13.3 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 91.0% (437 hits / 480 lookups)
+strata serve: expert tiers: GPU 437 hits this request; since the start RAM 0 blobs, files 0 blobs 317388.2 MB read
+strata serve: file tier I/O this request: the OS read 2544.0 MB from storage (1792 major faults) for 12119.6 MB of expert reads
+strata serve: KV streaming: 97.67% of 10836 block reads hit VRAM, 1.0 MiB read from RAM
+strata verify: captured the batch window over slots 0,1,6,7
+strata verify: captured the batch window over slots 0,1,7
+strata batch: 258 windows, avg 3.95 rows, 261.10 ms/window = run 250.29 (CUDA0 GPU-reach wait 25.75 + CPU experts 271.74) + commit 2.16 + emit 0.03 + adapt wait 8.61; per stage (ms/window): CUDA0 wait 25.75 + pool 271.74; per layer-window: CPU experts 3.84, VRAM hits 44.67, PCIe 0.00; routed entries per window: VRAM 2144.0 (90.4%), PCIe 0.0 (0.0%), CPU 228.1 (9.6%); adaptive tier: 64 rounds, 4423 experts swapped in; 12.3 rows/s over 82720 ms of wall time (admissions included)
+strata serve: prompt 87 tokens = 0 reused + 87 read in 11422 ms (7.6 tok/s), 4 generated in 626 ms (6.4 tok/s), drafts accepted 2 of 3, 1 checkpoints
+strata serve: decode expert cache hit rate: 69.8% (1676 hits / 2400 lookups)
+strata serve: expert tiers: GPU 1676 hits this request; since the start RAM 0 blobs, files 0 blobs 402377.9 MB read
+strata serve: file tier I/O this request: the OS read 91740.5 MB from storage (76546 major faults) for 84989.7 MB of expert reads
+strata serve: KV streaming: 97.87% of 12972 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 2 takes 91 tokens (copied in 103.7 ms)
+strata serve: prompt 91 tokens = 90 reused + 1 read in 0 ms (13444.1 tok/s), 1 generated in 105 ms (9.6 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 71.5% (343 hits / 480 lookups)
+strata serve: expert tiers: GPU 343 hits this request; since the start RAM 0 blobs, files 0 blobs 402650.9 MB read
+strata serve: file tier I/O this request: the OS read 89.8 MB from storage (126 major faults) for 272.9 MB of expert reads
+strata serve: KV streaming: 97.92% of 13248 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 3 takes 87 tokens (copied in 106.5 ms)
+strata serve: prompt 87 tokens = 0 reused + 87 read in 9350 ms (9.3 tok/s), 1 generated in 103 ms (9.7 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 82.1% (394 hits / 480 lookups)
+strata serve: expert tiers: GPU 394 hits this request; since the start RAM 0 blobs, files 0 blobs 420488.3 MB read
+strata serve: file tier I/O this request: the OS read 15266.8 MB from storage (7081 major faults) for 17837.5 MB of expert reads
+strata serve: KV streaming: 97.78% of 11880 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 4 takes 83 tokens (copied in 101.9 ms)
+strata serve: prompt 83 tokens = 0 reused + 83 read in 6114 ms (13.6 tok/s), 1 generated in 50 ms (20.1 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 85.0% (408 hits / 480 lookups)
+strata serve: expert tiers: GPU 408 hits this request; since the start RAM 0 blobs, files 0 blobs 434558.8 MB read
+strata serve: file tier I/O this request: the OS read 9819.5 MB from storage (5207 major faults) for 14070.5 MB of expert reads
+strata serve: KV streaming: 97.67% of 10836 block reads hit VRAM, 1.0 MiB read from RAM
+strata verify: captured the batch window over slots 2,3,4
+strata batch: slot 5 takes 87 tokens (copied in 101.7 ms)
+strata serve: prompt 87 tokens = 0 reused + 87 read in 4316 ms (20.2 tok/s), 1 generated in 20 ms (49.6 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 85.0% (408 hits / 480 lookups)
+strata serve: expert tiers: GPU 408 hits this request; since the start RAM 0 blobs, files 0 blobs 449509.3 MB read
+strata serve: file tier I/O this request: the OS read 5483.9 MB from storage (3144 major faults) for 14950.5 MB of expert reads
+strata serve: KV streaming: 97.78% of 11880 block reads hit VRAM, 1.1 MiB read from RAM
+strata verify: captured the batch window over slots 2,3,4,5
+strata verify: captured the batch window over slots 3,4,5
+strata batch: 258 windows, avg 3.94 rows, 224.79 ms/window = run 213.95 (CUDA0 GPU-reach wait 25.98 + CPU experts 257.33) + commit 2.16 + emit 0.03 + adapt wait 8.66; per stage (ms/window): CUDA0 wait 25.98 + pool 257.33; per layer-window: CPU experts 4.19, VRAM hits 43.81, PCIe 0.00; routed entries per window: VRAM 2102.8 (88.8%), PCIe 0.0 (0.0%), CPU 265.5 (11.2%); adaptive tier: 65 rounds, 4301 experts swapped in; 13.0 rows/s over 78276 ms of wall time (admissions included)
+strata serve: prompt 87 tokens = 0 reused + 87 read in 11096 ms (7.8 tok/s), 4 generated in 721 ms (5.5 tok/s), drafts accepted 2 of 3, 1 checkpoints
+strata serve: decode expert cache hit rate: 69.7% (1673 hits / 2400 lookups)
+strata serve: expert tiers: GPU 1673 hits this request; since the start RAM 0 blobs, files 0 blobs 535271.8 MB read
+strata serve: file tier I/O this request: the OS read 85579.5 MB from storage (71137 major faults) for 85762.5 MB of expert reads
+strata serve: KV streaming: 97.87% of 12972 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 6 takes 91 tokens (copied in 104.3 ms)
+strata serve: prompt 91 tokens = 90 reused + 1 read in 0 ms (6491.8 tok/s), 1 generated in 123 ms (8.2 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 72.7% (349 hits / 480 lookups)
+strata serve: expert tiers: GPU 349 hits this request; since the start RAM 0 blobs, files 0 blobs 535535.3 MB read
+strata serve: file tier I/O this request: the OS read 104.7 MB from storage (121 major faults) for 263.5 MB of expert reads
+strata serve: KV streaming: 97.92% of 13248 block reads hit VRAM, 1.1 MiB read from RAM
+strata verify: capturing the 5-token window (765 MiB of VRAM free)
+strata verify: captured the 5-token window (upload no error, sync no error)
+strata batch: slot 7 takes 84 tokens (copied in 105.5 ms)
+strata serve: prompt 84 tokens = 0 reused + 84 read in 8807 ms (9.5 tok/s), 1 generated in 47 ms (21.1 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 83.8% (402 hits / 480 lookups)
+strata serve: expert tiers: GPU 402 hits this request; since the start RAM 0 blobs, files 0 blobs 551182.0 MB read
+strata serve: file tier I/O this request: the OS read 14902.7 MB from storage (6937 major faults) for 15646.7 MB of expert reads
+strata serve: KV streaming: 97.73% of 11088 block reads hit VRAM, 1.0 MiB read from RAM
+strata batch: slot 0 takes 88 tokens (copied in 104.9 ms)
+strata serve: prompt 88 tokens = 0 reused + 88 read in 6959 ms (12.6 tok/s), 1 generated in 38 ms (26.4 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 83.3% (400 hits / 480 lookups)
+strata serve: expert tiers: GPU 400 hits this request; since the start RAM 0 blobs, files 0 blobs 567485.4 MB read
+strata serve: file tier I/O this request: the OS read 10961.8 MB from storage (5473 major faults) for 16303.4 MB of expert reads
+strata serve: KV streaming: 97.83% of 12144 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 1 takes 84 tokens (copied in 108.8 ms)
+strata serve: prompt 84 tokens = 0 reused + 84 read in 4537 ms (18.5 tok/s), 1 generated in 70 ms (14.2 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 83.8% (402 hits / 480 lookups)
+strata serve: expert tiers: GPU 402 hits this request; since the start RAM 0 blobs, files 0 blobs 583659.9 MB read
+strata serve: file tier I/O this request: the OS read 6156.0 MB from storage (3346 major faults) for 16174.5 MB of expert reads
+strata serve: KV streaming: 97.73% of 11088 block reads hit VRAM, 1.0 MiB read from RAM
+strata batch: 258 windows, avg 3.94 rows, 227.06 ms/window = run 216.06 (CUDA0 GPU-reach wait 25.83 + CPU experts 263.77) + commit 2.16 + emit 0.03 + adapt wait 8.82; per stage (ms/window): CUDA0 wait 25.83 + pool 263.77; per layer-window: CPU experts 4.29, VRAM hits 43.61, PCIe 0.00; routed entries per window: VRAM 2093.2 (88.5%), PCIe 0.0 (0.0%), CPU 273.3 (11.5%); adaptive tier: 64 rounds, 4628 experts swapped in; 12.8 rows/s over 79371 ms of wall time (admissions included)
+strata serve: prompt 84 tokens = 0 reused + 84 read in 11454 ms (7.3 tok/s), 1 generated in 45 ms (22.0 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 82.5% (396 hits / 480 lookups)
+strata serve: expert tiers: GPU 396 hits this request; since the start RAM 0 blobs, files 0 blobs 668949.6 MB read
+strata serve: file tier I/O this request: the OS read 82736.3 MB from storage (67988 major faults) for 85289.7 MB of expert reads
+strata serve: KV streaming: 97.73% of 11088 block reads hit VRAM, 1.0 MiB read from RAM
+strata batch: slot 2 takes 85 tokens (copied in 123.1 ms)
+strata serve: prompt 85 tokens = 84 reused + 1 read in 0 ms (12338.7 tok/s), 1 generated in 254 ms (3.9 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 63.8% (306 hits / 480 lookups)
+strata serve: expert tiers: GPU 306 hits this request; since the start RAM 0 blobs, files 0 blobs 669304.2 MB read
+strata serve: file tier I/O this request: the OS read 322.0 MB from storage (317 major faults) for 354.6 MB of expert reads
+strata serve: KV streaming: 97.67% of 11352 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 3 takes 86 tokens (copied in 111.0 ms)
+strata serve: prompt 86 tokens = 0 reused + 86 read in 8171 ms (10.5 tok/s), 1 generated in 40 ms (25.0 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 82.7% (397 hits / 480 lookups)
+strata serve: expert tiers: GPU 397 hits this request; since the start RAM 0 blobs, files 0 blobs 686557.9 MB read
+strata serve: file tier I/O this request: the OS read 15664.3 MB from storage (7051 major faults) for 17253.7 MB of expert reads
+strata serve: KV streaming: 97.73% of 11616 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 4 takes 87 tokens (copied in 105.9 ms)
+strata serve: prompt 87 tokens = 0 reused + 87 read in 6206 ms (14.0 tok/s), 1 generated in 97 ms (10.3 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 84.2% (404 hits / 480 lookups)
+strata serve: expert tiers: GPU 404 hits this request; since the start RAM 0 blobs, files 0 blobs 703162.1 MB read
+strata serve: file tier I/O this request: the OS read 10818.1 MB from storage (5604 major faults) for 16604.2 MB of expert reads
+strata serve: KV streaming: 97.78% of 11880 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 5 takes 89 tokens (copied in 111.9 ms)
+strata serve: prompt 89 tokens = 0 reused + 89 read in 4970 ms (17.9 tok/s), 1 generated in 24 ms (41.3 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 85.4% (410 hits / 480 lookups)
+strata serve: expert tiers: GPU 410 hits this request; since the start RAM 0 blobs, files 0 blobs 718940.4 MB read
+strata serve: file tier I/O this request: the OS read 6785.9 MB from storage (3975 major faults) for 15778.4 MB of expert reads
+strata serve: KV streaming: 97.78% of 12420 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 6 takes 87 tokens (copied in 111.4 ms)
+strata serve: prompt 87 tokens = 0 reused + 87 read in 4464 ms (19.5 tok/s), 1 generated in 26 ms (38.9 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 85.2% (409 hits / 480 lookups)
+strata serve: expert tiers: GPU 409 hits this request; since the start RAM 0 blobs, files 0 blobs 733544.9 MB read
+strata serve: file tier I/O this request: the OS read 5860.9 MB from storage (4382 major faults) for 14604.5 MB of expert reads
+strata serve: KV streaming: 97.78% of 11880 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 7 takes 83 tokens (copied in 109.0 ms)
+strata serve: prompt 83 tokens = 0 reused + 83 read in 2653 ms (31.3 tok/s), 1 generated in 46 ms (21.9 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 85.4% (410 hits / 480 lookups)
+strata serve: expert tiers: GPU 410 hits this request; since the start RAM 0 blobs, files 0 blobs 747024.6 MB read
+strata serve: file tier I/O this request: the OS read 2758.1 MB from storage (1617 major faults) for 13479.7 MB of expert reads
+strata serve: KV streaming: 97.67% of 10836 block reads hit VRAM, 1.0 MiB read from RAM
+strata verify: captured the batch window over slots 2,3,4,5,6,7
+strata verify: captured the batch window over slots 3,4,5,6,7
+strata verify: captured the batch window over slots 4,5,6,7
+strata verify: captured the batch window over slots 5,6,7
+strata batch: 259 windows, avg 5.90 rows, 237.18 ms/window = run 222.67 (CUDA0 GPU-reach wait 34.65 + CPU experts 281.08) + commit 3.21 + emit 0.03 + adapt wait 11.26; per stage (ms/window): CUDA0 wait 34.65 + pool 281.08; per layer-window: CPU experts 6.04, VRAM hits 66.97, PCIe 0.00; routed entries per window: VRAM 3214.7 (88.5%), PCIe 0.0 (0.0%), CPU 419.6 (11.5%); adaptive tier: 65 rounds, 6155 experts swapped in; 17.2 rows/s over 88695 ms of wall time (admissions included)
+strata serve: prompt 85 tokens = 0 reused + 85 read in 16411 ms (5.2 tok/s), 1 generated in 145 ms (6.9 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 78.5% (377 hits / 480 lookups)
+strata serve: expert tiers: GPU 377 hits this request; since the start RAM 0 blobs, files 0 blobs 852034.7 MB read
+strata serve: file tier I/O this request: the OS read 86165.0 MB from storage (64052 major faults) for 105010.1 MB of expert reads
+strata serve: KV streaming: 97.67% of 11352 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 0 takes 86 tokens (copied in 123.3 ms)
+strata serve: prompt 86 tokens = 85 reused + 1 read in 0 ms (7042.1 tok/s), 1 generated in 264 ms (3.8 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 64.4% (309 hits / 480 lookups)
+strata serve: expert tiers: GPU 309 hits this request; since the start RAM 0 blobs, files 0 blobs 852383.4 MB read
+strata serve: file tier I/O this request: the OS read 289.9 MB from storage (270 major faults) for 348.7 MB of expert reads
+strata serve: KV streaming: 97.73% of 11616 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 1 takes 86 tokens (copied in 120.4 ms)
+strata serve: prompt 86 tokens = 0 reused + 86 read in 8802 ms (9.8 tok/s), 1 generated in 53 ms (18.9 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 79.6% (382 hits / 480 lookups)
+strata serve: expert tiers: GPU 382 hits this request; since the start RAM 0 blobs, files 0 blobs 869364.9 MB read
+strata serve: file tier I/O this request: the OS read 16032.7 MB from storage (7327 major faults) for 16981.5 MB of expert reads
+strata serve: KV streaming: 97.73% of 11616 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 2 takes 87 tokens (copied in 108.4 ms)
+strata serve: prompt 87 tokens = 0 reused + 87 read in 6639 ms (13.1 tok/s), 1 generated in 29 ms (34.4 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 80.0% (384 hits / 480 lookups)
+strata serve: expert tiers: GPU 384 hits this request; since the start RAM 0 blobs, files 0 blobs 886494.2 MB read
+strata serve: file tier I/O this request: the OS read 12856.3 MB from storage (6363 major faults) for 17129.3 MB of expert reads
+strata serve: KV streaming: 97.78% of 11880 block reads hit VRAM, 1.1 MiB read from RAM
+strata verify: captured the batch window over slots 0,1,2
+strata batch: slot 3 takes 85 tokens (copied in 161.9 ms)
+strata serve: prompt 85 tokens = 0 reused + 85 read in 7106 ms (12.0 tok/s), 1 generated in 136 ms (7.3 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 81.2% (390 hits / 480 lookups)
+strata serve: expert tiers: GPU 390 hits this request; since the start RAM 0 blobs, files 0 blobs 902300.6 MB read
+strata serve: file tier I/O this request: the OS read 10500.0 MB from storage (6241 major faults) for 15806.4 MB of expert reads
+strata serve: KV streaming: 97.67% of 11352 block reads hit VRAM, 1.1 MiB read from RAM
+strata verify: captured the batch window over slots 0,1,2,3
+strata batch: slot 4 takes 83 tokens (copied in 180.7 ms)
+strata serve: prompt 83 tokens = 0 reused + 83 read in 6628 ms (12.5 tok/s), 1 generated in 42 ms (23.8 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 83.1% (399 hits / 480 lookups)
+strata serve: expert tiers: GPU 399 hits this request; since the start RAM 0 blobs, files 0 blobs 916317.9 MB read
+strata serve: file tier I/O this request: the OS read 10689.8 MB from storage (5965 major faults) for 14017.3 MB of expert reads
+strata serve: KV streaming: 97.67% of 10836 block reads hit VRAM, 1.0 MiB read from RAM
+strata verify: captured the batch window over slots 0,1,2,3,4
+strata batch: slot 5 takes 89 tokens (copied in 113.4 ms)
+strata serve: prompt 89 tokens = 0 reused + 89 read in 7364 ms (12.1 tok/s), 1 generated in 41 ms (24.3 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 83.1% (399 hits / 480 lookups)
+strata serve: expert tiers: GPU 399 hits this request; since the start RAM 0 blobs, files 0 blobs 931667.3 MB read
+strata serve: file tier I/O this request: the OS read 10338.5 MB from storage (6204 major faults) for 15349.4 MB of expert reads
+strata serve: KV streaming: 97.78% of 12420 block reads hit VRAM, 1.1 MiB read from RAM
+strata verify: captured the batch window over slots 0,1,2,3,4,5
+strata verify: captured the batch window over slots 1,2,3,4,5
+strata batch: 260 windows, avg 5.88 rows, 314.72 ms/window = run 300.19 (CUDA0 GPU-reach wait 34.13 + CPU experts 396.99) + commit 3.20 + emit 0.03 + adapt wait 11.30; per stage (ms/window): CUDA0 wait 34.13 + pool 396.99; per layer-window: CPU experts 6.41, VRAM hits 66.79, PCIe 0.00; routed entries per window: VRAM 3205.9 (88.6%), PCIe 0.0 (0.0%), CPU 410.7 (11.4%); adaptive tier: 65 rounds, 5503 experts swapped in; 12.8 rows/s over 119377 ms of wall time (admissions included)
+strata serve: WARNING: only 457 MiB of VRAM free at the start of this request (below 512 MiB): when the card is this full the driver can page GPU memory to system RAM, decode falls to a few tok/s and a window may never finish (#2065). Add --vram-reserve-mib 1600 to the config's args, or lower --max-context / --batch
+strata serve: prompt 84 tokens = 0 reused + 84 read in 12072 ms (7.0 tok/s), 4 generated in 743 ms (5.4 tok/s), drafts accepted 2 of 3, 1 checkpoints
+strata serve: decode expert cache hit rate: 68.9% (1653 hits / 2400 lookups)
+strata serve: expert tiers: GPU 1653 hits this request; since the start RAM 0 blobs, files 0 blobs 1044113.3 MB read
+strata serve: file tier I/O this request: the OS read 110502.0 MB from storage (83750 major faults) for 112446.0 MB of expert reads
+strata serve: KV streaming: 97.83% of 12144 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 7 takes 88 tokens (copied in 110.9 ms)
+strata serve: prompt 88 tokens = 87 reused + 1 read in 0 ms (7110.9 tok/s), 1 generated in 140 ms (7.1 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 73.5% (353 hits / 480 lookups)
+strata serve: expert tiers: GPU 353 hits this request; since the start RAM 0 blobs, files 0 blobs 1044366.9 MB read
+strata serve: file tier I/O this request: the OS read 139.2 MB from storage (141 major faults) for 253.6 MB of expert reads
+strata serve: KV streaming: 97.87% of 12408 block reads hit VRAM, 1.1 MiB read from RAM
+strata verify: captured the batch window over slots 7
+strata batch: slot 6 takes 88 tokens (copied in 125.5 ms)
+strata serve: prompt 88 tokens = 0 reused + 88 read in 8607 ms (10.2 tok/s), 1 generated in 46 ms (21.7 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 79.6% (382 hits / 480 lookups)
+strata serve: expert tiers: GPU 382 hits this request; since the start RAM 0 blobs, files 0 blobs 1061721.9 MB read
+strata serve: file tier I/O this request: the OS read 16024.4 MB from storage (7424 major faults) for 17355.0 MB of expert reads
+strata serve: KV streaming: 97.83% of 12144 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 0 takes 88 tokens (copied in 104.8 ms)
+strata serve: prompt 88 tokens = 0 reused + 88 read in 7596 ms (11.6 tok/s), 1 generated in 34 ms (29.3 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 79.0% (379 hits / 480 lookups)
+strata serve: expert tiers: GPU 379 hits this request; since the start RAM 0 blobs, files 0 blobs 1079394.7 MB read
+strata serve: file tier I/O this request: the OS read 13346.2 MB from storage (6423 major faults) for 17672.8 MB of expert reads
+strata serve: KV streaming: 97.83% of 12144 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 1 takes 89 tokens (copied in 106.7 ms)
+strata serve: prompt 89 tokens = 0 reused + 89 read in 8181 ms (10.9 tok/s), 1 generated in 144 ms (6.9 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 80.6% (387 hits / 480 lookups)
+strata serve: expert tiers: GPU 387 hits this request; since the start RAM 0 blobs, files 0 blobs 1096665.6 MB read
+strata serve: file tier I/O this request: the OS read 13877.8 MB from storage (7281 major faults) for 17271.0 MB of expert reads
+strata serve: KV streaming: 97.78% of 12420 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 2 takes 84 tokens (copied in 104.4 ms)
+strata serve: prompt 84 tokens = 0 reused + 84 read in 6681 ms (12.6 tok/s), 1 generated in 40 ms (24.7 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 82.5% (396 hits / 480 lookups)
+strata serve: expert tiers: GPU 396 hits this request; since the start RAM 0 blobs, files 0 blobs 1111302.8 MB read
+strata serve: file tier I/O this request: the OS read 11204.4 MB from storage (5867 major faults) for 14637.2 MB of expert reads
+strata serve: KV streaming: 97.73% of 11088 block reads hit VRAM, 1.0 MiB read from RAM
+strata verify: captured the batch window over slots 0,1,2,6,7
+strata batch: slot 3 takes 87 tokens (copied in 107.4 ms)
+strata serve: prompt 87 tokens = 0 reused + 87 read in 7370 ms (11.8 tok/s), 1 generated in 56 ms (17.9 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 82.3% (395 hits / 480 lookups)
+strata serve: expert tiers: GPU 395 hits this request; since the start RAM 0 blobs, files 0 blobs 1126467.8 MB read
+strata serve: file tier I/O this request: the OS read 10256.2 MB from storage (6549 major faults) for 15165.0 MB of expert reads
+strata serve: KV streaming: 97.78% of 11880 block reads hit VRAM, 1.1 MiB read from RAM
+strata verify: captured the batch window over slots 0,1,2,3,6,7
+strata verify: captured the batch window over slots 0,1,2,3,6
+strata verify: captured the batch window over slots 1,2,3
+strata batch: 260 windows, avg 5.87 rows, 261.04 ms/window = run 246.13 (CUDA0 GPU-reach wait 34.53 + CPU experts 351.18) + commit 3.24 + emit 0.03 + adapt wait 11.63; per stage (ms/window): CUDA0 wait 34.53 + pool 351.18; per layer-window: CPU experts 6.29, VRAM hits 66.83, PCIe 0.00; routed entries per window: VRAM 3207.7 (88.6%), PCIe 0.0 (0.0%), CPU 414.5 (11.4%); adaptive tier: 65 rounds, 5825 experts swapped in; 14.2 rows/s over 107194 ms of wall time (admissions included)
+strata serve: WARNING: only 309 MiB of VRAM free at the start of this request (below 512 MiB): when the card is this full the driver can page GPU memory to system RAM, decode falls to a few tok/s and a window may never finish (#2065). Add --vram-reserve-mib 1792 to the config's args, or lower --max-context / --batch
+strata serve: prompt 84 tokens = 0 reused + 84 read in 14032 ms (6.0 tok/s), 1 generated in 52 ms (19.1 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 72.1% (346 hits / 480 lookups)
+strata serve: expert tiers: GPU 346 hits this request; since the start RAM 0 blobs, files 0 blobs 1233325.0 MB read
+strata serve: file tier I/O this request: the OS read 94288.5 MB from storage (71174 major faults) for 106857.2 MB of expert reads
+strata serve: KV streaming: 97.73% of 11088 block reads hit VRAM, 1.0 MiB read from RAM
+strata batch: slot 4 takes 85 tokens (copied in 105.4 ms)
+strata serve: prompt 85 tokens = 84 reused + 1 read in 0 ms (13493.8 tok/s), 1 generated in 301 ms (3.3 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 59.6% (286 hits / 480 lookups)
+strata serve: expert tiers: GPU 286 hits this request; since the start RAM 0 blobs, files 0 blobs 1233913.1 MB read
+strata serve: file tier I/O this request: the OS read 357.5 MB from storage (267 major faults) for 588.1 MB of expert reads
+strata serve: KV streaming: 97.67% of 11352 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 5 takes 86 tokens (copied in 108.6 ms)
+strata serve: prompt 86 tokens = 0 reused + 86 read in 8742 ms (9.8 tok/s), 1 generated in 52 ms (19.3 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 72.9% (350 hits / 480 lookups)
+strata serve: expert tiers: GPU 350 hits this request; since the start RAM 0 blobs, files 0 blobs 1250937.5 MB read
+strata serve: file tier I/O this request: the OS read 15794.8 MB from storage (7223 major faults) for 17024.4 MB of expert reads
+strata serve: KV streaming: 97.73% of 11616 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 7 takes 86 tokens (copied in 100.8 ms)
+strata serve: prompt 86 tokens = 0 reused + 86 read in 6528 ms (13.2 tok/s), 1 generated in 36 ms (28.1 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 72.9% (350 hits / 480 lookups)
+strata serve: expert tiers: GPU 350 hits this request; since the start RAM 0 blobs, files 0 blobs 1268038.6 MB read
+strata serve: file tier I/O this request: the OS read 10589.8 MB from storage (5326 major faults) for 17101.1 MB of expert reads
+strata serve: KV streaming: 97.73% of 11616 block reads hit VRAM, 1.1 MiB read from RAM
+strata verify: captured the batch window over slots 4,5,7
+strata batch: slot 6 takes 84 tokens (copied in 102.5 ms)
+strata serve: prompt 84 tokens = 0 reused + 84 read in 4595 ms (18.3 tok/s), 1 generated in 33 ms (30.0 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 73.1% (351 hits / 480 lookups)
+strata serve: expert tiers: GPU 351 hits this request; since the start RAM 0 blobs, files 0 blobs 1285065.9 MB read
+strata serve: file tier I/O this request: the OS read 5860.8 MB from storage (3261 major faults) for 17027.4 MB of expert reads
+strata serve: KV streaming: 97.73% of 11088 block reads hit VRAM, 1.0 MiB read from RAM
+strata batch: slot 0 takes 86 tokens (copied in 103.3 ms)
+strata serve: prompt 86 tokens = 0 reused + 86 read in 4015 ms (21.4 tok/s), 1 generated in 76 ms (13.1 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 75.4% (362 hits / 480 lookups)
+strata serve: expert tiers: GPU 362 hits this request; since the start RAM 0 blobs, files 0 blobs 1302045.6 MB read
+strata serve: file tier I/O this request: the OS read 4493.2 MB from storage (2238 major faults) for 16979.6 MB of expert reads
+strata serve: KV streaming: 97.73% of 11616 block reads hit VRAM, 1.1 MiB read from RAM
+strata verify: captured the batch window over slots 0,4,5,6,7
+strata batch: slot 1 takes 86 tokens (copied in 101.0 ms)
+strata serve: prompt 86 tokens = 0 reused + 86 read in 2797 ms (30.7 tok/s), 1 generated in 31 ms (32.5 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 77.7% (373 hits / 480 lookups)
+strata serve: expert tiers: GPU 373 hits this request; since the start RAM 0 blobs, files 0 blobs 1317247.0 MB read
+strata serve: file tier I/O this request: the OS read 2748.9 MB from storage (1563 major faults) for 15201.4 MB of expert reads
+strata serve: KV streaming: 97.73% of 11616 block reads hit VRAM, 1.1 MiB read from RAM
+strata verify: captured the batch window over slots 0,1,4,5,6,7
+strata batch: slot 2 takes 88 tokens (copied in 100.9 ms)
+strata serve: prompt 88 tokens = 0 reused + 88 read in 2316 ms (38.0 tok/s), 1 generated in 23 ms (43.2 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 78.1% (375 hits / 480 lookups)
+strata serve: expert tiers: GPU 375 hits this request; since the start RAM 0 blobs, files 0 blobs 1333075.4 MB read
+strata serve: file tier I/O this request: the OS read 2006.9 MB from storage (1063 major faults) for 15828.4 MB of expert reads
+strata serve: KV streaming: 97.83% of 12144 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 3 takes 86 tokens (copied in 100.6 ms)
+strata serve: prompt 86 tokens = 0 reused + 86 read in 2205 ms (39.0 tok/s), 1 generated in 25 ms (39.7 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 78.1% (375 hits / 480 lookups)
+strata serve: expert tiers: GPU 375 hits this request; since the start RAM 0 blobs, files 0 blobs 1347616.8 MB read
+strata serve: file tier I/O this request: the OS read 1492.8 MB from storage (826 major faults) for 14541.5 MB of expert reads
+strata serve: KV streaming: 97.73% of 11616 block reads hit VRAM, 1.1 MiB read from RAM
+strata verify: captured the batch window over slots 0,1,2,3,4,5,6,7
+strata verify: captured the batch window over slots 0,1,2,3,5,6,7
+strata batch: 260 windows, avg 7.84 rows, 292.74 ms/window = run 277.23 (CUDA0 GPU-reach wait 42.99 + CPU experts 309.14) + commit 4.29 + emit 0.04 + adapt wait 11.18; per stage (ms/window): CUDA0 wait 42.99 + pool 309.14; per layer-window: CPU experts 7.59, VRAM hits 87.77, PCIe 0.00; routed entries per window: VRAM 4213.1 (89.3%), PCIe 0.0 (0.0%), CPU 503.9 (10.7%); adaptive tier: 65 rounds, 5899 experts swapped in; 20.5 rows/s over 99421 ms of wall time (admissions included)
+strata serve: WARNING: only 139 MiB of VRAM free at the start of this request (below 512 MiB): when the card is this full the driver can page GPU memory to system RAM, decode falls to a few tok/s and a window may never finish (#2065). Add --vram-reserve-mib 1920 to the config's args, or lower --max-context / --batch
+strata serve: prompt 86 tokens = 0 reused + 86 read in 12132 ms (7.1 tok/s), 1 generated in 136 ms (7.3 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 79.0% (379 hits / 480 lookups)
+strata serve: expert tiers: GPU 379 hits this request; since the start RAM 0 blobs, files 0 blobs 1473577.7 MB read
+strata serve: file tier I/O this request: the OS read 100971.8 MB from storage (78071 major faults) for 125960.9 MB of expert reads
+strata serve: KV streaming: 97.73% of 11616 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 4 takes 87 tokens (copied in 103.5 ms)
+strata serve: prompt 87 tokens = 86 reused + 1 read in 1 ms (1278.9 tok/s), 1 generated in 270 ms (3.7 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 63.3% (304 hits / 480 lookups)
+strata serve: expert tiers: GPU 304 hits this request; since the start RAM 0 blobs, files 0 blobs 1473939.7 MB read
+strata serve: file tier I/O this request: the OS read 273.3 MB from storage (283 major faults) for 362.0 MB of expert reads
+strata serve: KV streaming: 97.78% of 11880 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 5 takes 87 tokens (copied in 103.5 ms)
+strata serve: prompt 87 tokens = 0 reused + 87 read in 8961 ms (9.7 tok/s), 1 generated in 48 ms (21.0 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 80.4% (386 hits / 480 lookups)
+strata serve: expert tiers: GPU 386 hits this request; since the start RAM 0 blobs, files 0 blobs 1490629.1 MB read
+strata serve: file tier I/O this request: the OS read 15042.8 MB from storage (7422 major faults) for 16689.4 MB of expert reads
+strata serve: KV streaming: 97.78% of 11880 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 7 takes 87 tokens (copied in 107.9 ms)
+strata serve: prompt 87 tokens = 0 reused + 87 read in 6236 ms (14.0 tok/s), 1 generated in 41 ms (24.6 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 80.8% (388 hits / 480 lookups)
+strata serve: expert tiers: GPU 388 hits this request; since the start RAM 0 blobs, files 0 blobs 1507648.0 MB read
+strata serve: file tier I/O this request: the OS read 9435.0 MB from storage (5217 major faults) for 17018.9 MB of expert reads
+strata serve: KV streaming: 97.78% of 11880 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 6 takes 87 tokens (copied in 100.8 ms)
+strata serve: prompt 87 tokens = 0 reused + 87 read in 4191 ms (20.8 tok/s), 1 generated in 78 ms (12.8 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 81.7% (392 hits / 480 lookups)
+strata serve: expert tiers: GPU 392 hits this request; since the start RAM 0 blobs, files 0 blobs 1523532.0 MB read
+strata serve: file tier I/O this request: the OS read 5272.3 MB from storage (3224 major faults) for 15884.0 MB of expert reads
+strata serve: KV streaming: 97.78% of 11880 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 0 takes 87 tokens (copied in 102.3 ms)
+strata serve: prompt 87 tokens = 0 reused + 87 read in 3317 ms (26.2 tok/s), 1 generated in 22 ms (46.1 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 82.7% (397 hits / 480 lookups)
+strata serve: expert tiers: GPU 397 hits this request; since the start RAM 0 blobs, files 0 blobs 1537763.3 MB read
+strata serve: file tier I/O this request: the OS read 3365.8 MB from storage (1775 major faults) for 14231.3 MB of expert reads
+strata serve: KV streaming: 97.78% of 11880 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 1 takes 82 tokens (copied in 101.7 ms)
+strata serve: prompt 82 tokens = 0 reused + 82 read in 2535 ms (32.3 tok/s), 1 generated in 23 ms (42.8 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 83.1% (399 hits / 480 lookups)
+strata serve: expert tiers: GPU 399 hits this request; since the start RAM 0 blobs, files 0 blobs 1551841.9 MB read
+strata serve: file tier I/O this request: the OS read 2801.8 MB from storage (1569 major faults) for 14078.6 MB of expert reads
+strata serve: KV streaming: 97.62% of 10584 block reads hit VRAM, 1.0 MiB read from RAM
+strata batch: slot 2 takes 86 tokens (copied in 100.5 ms)
+strata serve: prompt 86 tokens = 0 reused + 86 read in 2242 ms (38.4 tok/s), 1 generated in 20 ms (49.6 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 83.1% (399 hits / 480 lookups)
+strata serve: expert tiers: GPU 399 hits this request; since the start RAM 0 blobs, files 0 blobs 1566972.1 MB read
+strata serve: file tier I/O this request: the OS read 2340.3 MB from storage (1267 major faults) for 15130.2 MB of expert reads
+strata serve: KV streaming: 97.73% of 11616 block reads hit VRAM, 1.1 MiB read from RAM
+strata verify: captured the batch window over slots 0,1,2,4,5,6,7
+strata batch: slot 3 takes 87 tokens (copied in 98.3 ms)
+strata serve: prompt 87 tokens = 0 reused + 87 read in 2046 ms (42.5 tok/s), 1 generated in 67 ms (14.9 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 82.9% (398 hits / 480 lookups)
+strata serve: expert tiers: GPU 398 hits this request; since the start RAM 0 blobs, files 0 blobs 1582292.6 MB read
+strata serve: file tier I/O this request: the OS read 1570.1 MB from storage (811 major faults) for 15320.5 MB of expert reads
+strata serve: KV streaming: 97.78% of 11880 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: 261 windows, avg 7.81 rows, 311.29 ms/window = run 295.29 (CUDA0 GPU-reach wait 43.97 + CPU experts 355.28) + commit 4.26 + emit 0.04 + adapt wait 11.71; per stage (ms/window): CUDA0 wait 43.97 + pool 355.28; per layer-window: CPU experts 8.04, VRAM hits 90.07, PCIe 0.00; routed entries per window: VRAM 4323.4 (89.0%), PCIe 0.0 (0.0%), CPU 535.5 (11.0%); adaptive tier: 65 rounds, 6232 experts swapped in; 18.2 rows/s over 111811 ms of wall time (admissions included)
+strata serve: prompt 84 tokens = 0 reused + 84 read in 10797 ms (7.8 tok/s), 1 generated in 55 ms (18.1 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 78.1% (375 hits / 480 lookups)
+strata serve: expert tiers: GPU 375 hits this request; since the start RAM 0 blobs, files 0 blobs 1709247.9 MB read
+strata serve: file tier I/O this request: the OS read 103831.4 MB from storage (78694 major faults) for 126955.3 MB of expert reads
+strata serve: KV streaming: 97.73% of 11088 block reads hit VRAM, 1.0 MiB read from RAM
+strata batch: slot 4 takes 85 tokens (copied in 106.0 ms)
+strata serve: prompt 85 tokens = 84 reused + 1 read in 0 ms (13992.5 tok/s), 1 generated in 88 ms (11.4 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 86.9% (417 hits / 480 lookups)
+strata serve: expert tiers: GPU 417 hits this request; since the start RAM 0 blobs, files 0 blobs 1709374.8 MB read
+strata serve: file tier I/O this request: the OS read 83.1 MB from storage (97 major faults) for 126.9 MB of expert reads
+strata serve: KV streaming: 97.67% of 11352 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 5 takes 86 tokens (copied in 113.0 ms)
+strata serve: prompt 86 tokens = 0 reused + 86 read in 8096 ms (10.6 tok/s), 1 generated in 45 ms (22.2 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 78.3% (376 hits / 480 lookups)
+strata serve: expert tiers: GPU 376 hits this request; since the start RAM 0 blobs, files 0 blobs 1728165.5 MB read
+strata serve: file tier I/O this request: the OS read 16013.4 MB from storage (7110 major faults) for 18790.6 MB of expert reads
+strata serve: KV streaming: 97.73% of 11616 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 7 takes 86 tokens (copied in 101.8 ms)
+strata serve: prompt 86 tokens = 0 reused + 86 read in 5778 ms (14.9 tok/s), 1 generated in 82 ms (12.2 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 79.6% (382 hits / 480 lookups)
+strata serve: expert tiers: GPU 382 hits this request; since the start RAM 0 blobs, files 0 blobs 1745706.6 MB read
+strata serve: file tier I/O this request: the OS read 10557.9 MB from storage (5601 major faults) for 17541.1 MB of expert reads
+strata serve: KV streaming: 97.73% of 11616 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 6 takes 88 tokens (copied in 100.4 ms)
+strata serve: prompt 88 tokens = 0 reused + 88 read in 4406 ms (20.0 tok/s), 1 generated in 28 ms (35.9 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 81.9% (393 hits / 480 lookups)
+strata serve: expert tiers: GPU 393 hits this request; since the start RAM 0 blobs, files 0 blobs 1762063.8 MB read
+strata serve: file tier I/O this request: the OS read 6468.4 MB from storage (3923 major faults) for 16357.2 MB of expert reads
+strata serve: KV streaming: 97.83% of 12144 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 0 takes 85 tokens (copied in 102.4 ms)
+strata serve: prompt 85 tokens = 0 reused + 85 read in 3379 ms (25.2 tok/s), 1 generated in 29 ms (34.0 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 81.2% (390 hits / 480 lookups)
+strata serve: expert tiers: GPU 390 hits this request; since the start RAM 0 blobs, files 0 blobs 1778375.9 MB read
+strata serve: file tier I/O this request: the OS read 4030.5 MB from storage (2256 major faults) for 16312.1 MB of expert reads
+strata serve: KV streaming: 97.67% of 11352 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 1 takes 87 tokens (copied in 107.8 ms)
+strata serve: prompt 87 tokens = 0 reused + 87 read in 3182 ms (27.3 tok/s), 1 generated in 23 ms (44.2 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 82.1% (394 hits / 480 lookups)
+strata serve: expert tiers: GPU 394 hits this request; since the start RAM 0 blobs, files 0 blobs 1795322.4 MB read
+strata serve: file tier I/O this request: the OS read 3450.6 MB from storage (1779 major faults) for 16946.6 MB of expert reads
+strata serve: KV streaming: 97.78% of 11880 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 2 takes 89 tokens (copied in 104.3 ms)
+strata serve: prompt 89 tokens = 0 reused + 89 read in 2576 ms (34.5 tok/s), 1 generated in 70 ms (14.3 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 83.1% (399 hits / 480 lookups)
+strata serve: expert tiers: GPU 399 hits this request; since the start RAM 0 blobs, files 0 blobs 1811377.3 MB read
+strata serve: file tier I/O this request: the OS read 2049.9 MB from storage (1235 major faults) for 16054.8 MB of expert reads
+strata serve: KV streaming: 97.78% of 12420 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: slot 3 takes 89 tokens (copied in 104.0 ms)
+strata serve: prompt 89 tokens = 0 reused + 89 read in 2076 ms (42.9 tok/s), 1 generated in 20 ms (49.1 tok/s), drafts accepted 0 of 0, 1 checkpoints
+strata serve: decode expert cache hit rate: 84.6% (406 hits / 480 lookups)
+strata serve: expert tiers: GPU 406 hits this request; since the start RAM 0 blobs, files 0 blobs 1825439.6 MB read
+strata serve: file tier I/O this request: the OS read 1275.2 MB from storage (648 major faults) for 14062.4 MB of expert reads
+strata serve: KV streaming: 97.78% of 12420 block reads hit VRAM, 1.1 MiB read from RAM
+strata batch: 261 windows, avg 7.81 rows, 303.35 ms/window = run 287.30 (CUDA0 GPU-reach wait 43.87 + CPU experts 346.92) + commit 4.23 + emit 0.03 + adapt wait 11.79; per stage (ms/window): CUDA0 wait 43.87 + pool 346.92; per layer-window: CPU experts 8.58, VRAM hits 89.31, PCIe 0.00; routed entries per window: VRAM 4287.0 (88.0%), PCIe 0.0 (0.0%), CPU 584.7 (12.0%); adaptive tier: 65 rounds, 6121 experts swapped in; 18.6 rows/s over 109723 ms of wall time (admissions included)

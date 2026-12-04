@@ -1,0 +1,14 @@
+{"time": "2026-12-03T15:05:50.595817+00:00", "state": "starting", "baseline": {"gpu_c": 37, "hbm_c": 34, "ecc_ce": 0, "ecc_ue": 0, "reset": "no"}, "original_health": {"status": "ok", "max_context": 262144, "model": "qwen3.8-flash-next-iq3_xxs", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}}
+{"time": "2026-12-03T15:05:55.923682+00:00", "state": "preparing", "model": "iq3_xxs"}
+{"time": "2026-12-03T15:05:56.754461+00:00", "state": "loading", "model": "iq3_xxs"}
+{"time": "2026-12-03T15:06:37.119618+00:00", "state": "ready", "model": "iq3_xxs", "health": {"status": "ok", "max_context": 229376, "model": "qwen3.8-flash-next-iq3_xxs", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}}
+{"time": "2026-12-03T15:06:37.121211+00:00", "state": "testing", "model": "iq3_xxs"}
+{"time": "2026-12-03T15:17:37.705158+00:00", "state": "model_completed", "model": "iq3_xxs", "exit_code": 0}
+{"time": "2026-12-03T15:17:44.634716+00:00", "state": "preparing", "model": "iq3_s"}
+{"time": "2026-12-03T15:17:45.712053+00:00", "state": "loading", "model": "iq3_s"}
+{"time": "2026-12-03T15:18:36.160371+00:00", "state": "ready", "model": "iq3_s", "health": {"status": "ok", "max_context": 229376, "model": "qwen3.8-flash-next-iq3_s", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}}
+{"time": "2026-12-03T15:18:36.162562+00:00", "state": "testing", "model": "iq3_s"}
+{"time": "2026-12-03T15:38:53.516087+00:00", "state": "model_completed", "model": "iq3_s", "exit_code": 0}
+{"time": "2026-12-03T15:39:00.317041+00:00", "state": "restoring"}
+{"time": "2026-12-03T15:40:07.049762+00:00", "state": "restored", "health": {"status": "ok", "max_context": 262144, "model": "qwen3.8-flash-next-iq3_xxs", "images": false, "api_key": true, "image_generation": false, "loaded": true, "service": "strata"}, "http_status": 200, "completion": "OK"}
+{"time": "2026-12-03T15:40:07.049946+00:00", "state": "finished", "hardware_faults": []}
