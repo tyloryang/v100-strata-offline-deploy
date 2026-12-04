@@ -1,0 +1,53 @@
+services:
+  strata-v100:
+    image: local/strata-v100-toolchain:cuda12.2
+    container_name: strata-v100
+    init: true
+    runtime: nvidia
+    network_mode: host
+    restart: "no"
+    stop_grace_period: 25s
+    shm_size: 64m
+    working_dir: /data/strata-upgrade-0.2.25/source/terminal
+    environment:
+      PYTHONDONTWRITEBYTECODE: "1"
+      NVIDIA_DRIVER_CAPABILITIES: compute,utility
+    volumes:
+      - type: bind
+        source: /data/strata-upgrade-0.2.25
+        target: /data/strata-upgrade-0.2.25
+        read_only: true
+      - type: bind
+        source: /data/Strata
+        target: /data/Strata
+        read_only: true
+      - type: bind
+        source: /data/models
+        target: /data/models
+        read_only: true
+      - type: bind
+        source: /data/strata-v100-runtime
+        target: /data/strata-v100-runtime
+        read_only: false
+    deploy:
+      resources:
+        reservations:
+          devices:
+            - driver: nvidia
+              device_ids:
+                - "0"
+              capabilities:
+                - gpu
+    command:
+      - python3
+      - -u
+      - -m
+      - serve.server
+      - --engine
+      - strata
+      - --config
+      - /data/strata-v100-runtime/config-v0.2.25.json
+      - --host
+      - 0.0.0.0
+      - --port
+      - "8800"
