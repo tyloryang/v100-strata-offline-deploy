@@ -23,6 +23,7 @@
 5. [Strata API、CPA、Magpie 和 Langfuse 接入](integration/Magpie-Langfuse-Strata.md)
 6. [云机手工操作记录](docs/手工操作记录.md)
 7. [2026-12-04 单槽优化与证据](docs/单槽优化-2026-12-04.md)
+8. [优化版 Strata 启动 JSON 示例](deploy/strata-v100-iq3-xxs-optimized.example.json)
 
 ## 离线包在哪里
 
