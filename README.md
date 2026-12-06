@@ -1,6 +1,56 @@
 # V100 Strata 离线部署、调频与压测记录
 
-记录一台 Tesla V100-SXM2-32GB 云机上，以 FBR 工具调节 HBM 显存频率，部署 Strata 0.1.45 和 Qwen3.8-Flash-Next IQ3 模型，进行单路、并发与长时间运行测试，并通过 CPA、Magpie 接入 Langfuse 的过程。
+记录一台 Tesla V100-SXM2-32GB 云机上以 FBR 工具调整 HBM 频率、部署 Strata 与 Qwen 模型、制作离线包、运行单路和并发测试，并接入 CPA、Magpie 与 Langfuse 的过程。文档覆盖 Strata 0.1.45、0.2.25 和 0.2.27 等不同阶段。
+
+> 最近一次模型部署和认证推理验收记录于 2026-12-05。2026-12-06 复查时 SSH 被远端关闭，本文中的现场状态均注明测量日期，不代表 12 月 6 日实时状态。
+
+## 最近部署：SC117 Qwen4-35B-A3B
+
+2026-12-05 在云端 V100 上核验了 SC117 的 Qwen4 UD-Q4_K_M 部署。健康检查报告模型已加载、最大上下文为 229376；认证 API 请求返回 HTTP 200 并生成 `DEPLOY_OK`。该冒烟请求只输出 4 tokens，不能当作速度或并发压测结果。
+
+| 项目 | 最近现场核验值 |
+|---|---|
+| 系统与 GPU | CentOS 7.9 x86_64，Tesla V100-SXM2-32GB，NVIDIA 驱动 550.78 |
+| Strata / 引擎 | Strata 0.2.27 / metrics 报告引擎 0.1.74.2 |
+| 模型 ID | `qwen4-35b-a3b-sc117-abliterated-ud-q4-k-m` |
+| API 兼容别名 | `qwen4-35b-a3b-ud-q4-k-m` |
+| 上下文 / 服务并行 | 229376 tokens / 3 路 |
+| 服务地址 | `http://<主机>:8801/v1`；健康检查 `http://<主机>:8801/health` |
+| HBM 与硬件状态 | 1053 MHz；GPU/HBM 36/34°C；易失性不可纠错 ECC 0 |
+
+模型文件在 `/data/models/Qwen4-35B-A3B-SC117-UD-Q4_K_M/`，两个 GGUF 分片合计 35,184,587,040 bytes。Strata 使用 `/data/strata-qwen4/runtime/sc117-ud-q4-k-m-20261205/artifacts/` 下的 trunk、pack 和 tokenizer，并复用标准 Qwen4 UD-Q4_K_M 的 PLE 第二分片。模型来源和离线部署命令见[部署手册](docs/Qwen4-35B-A3B-SC117-UD-Q4_K_M-离线部署.md)。截至最近一次记录，SC117 版本尚无 1/2/4/6/8 并发实测。
+
+## Qwen4 标准版并发结果（2026-12-05）
+
+下表来自标准 Qwen4 UD-Q4_K_M，而不是上面的 SC117 变体。Strata 引擎 0.1.74.2，配置上下文上限 229376，实际 4 个引擎槽位；客户端并发 1/2/4/6/8，每档 3 轮，共 63/63 请求成功。每个请求使用约 800 词提示词、最多生成 256 tokens，关闭 reasoning，流式读取 usage，并使用不同 nonce。TTFT 从请求发出计到首个内容，因此包括排队时间。
+
+| 客户端并发 | 成功/请求 | 整批吞吐 P50 (tok/s) | 每请求解码 P50 (tok/s) | TTFT P50 / P95 (s) | TPOT P50 (ms/token) | 延迟 P50 / P95 (s) |
+|---:|---:|---:|---:|---:|---:|---:|
+| 1 | 3/3 | 82.16 | 87.95 | 0.215 / 0.230 | 11.37 | 3.12 / 3.34 |
+| 2 | 6/6 | 122.10 | 69.64 | 0.333 / 0.496 | 14.36 | 3.88 / 4.18 |
+| 4 | 12/12 | 187.98 | 54.07 | 0.569 / 0.879 | 18.50 | 5.14 / 5.44 |
+| 6 | 18/18 | 173.17 | 55.13 | 0.757 / 5.377 | 18.14 | 5.56 / 8.51 |
+| 8 | 24/24 | 200.19 | 54.61 | 3.086 / 5.940 | 18.31 | 7.79 / 10.32 |
+
+8 路的整批吞吐最高；客户端超过 4 个实际槽位后会排队，TTFT 和整体延迟上升。压测采样最高显存占用 28,947 MiB，GPU 利用率最高 98%，GPU 温度最高 52°C，主机可用内存最低 12,286 MiB，易失性不可纠错 ECC 为 0。229376 是服务配置的容量上限，不是本次提示词长度。结果归档：`/data/strata-qwen4/runtime/benchmarks/2026-12-05/qwen4-v100-229376-concurrency-1405/`。
+
+### 1080 MHz 的完整测试未完成
+
+FBR 已锁定 NDIV 80。短请求在负载期间观测到 HBM 实频 1080 MHz，GPU/HBM 峰值约 43°C，易失性 ECC 计数为 0；但完整并发压测的预热请求返回 HTTP 200 后没有生成 token，Strata 日志出现 `non-finite logits`。因此没有 1080 MHz 的有效并发速度对照。监控脚本停止测试并回退至 1053 MHz，服务重新加载后 ECC 仍为 0。记录目录：`/data/strata-qwen4/runtime/benchmarks/2026-12-05/qwen4-v100-229376-1080mhz-run-063233/`。
+
+最近一次核查中，V100 解锁状态为 1053 MHz（NDIV 78），Strata 健康检查通过。公开仓库不保存 API 密钥、root 密码或模型权重。
+
+### 云机日志与状态复核
+
+```bash
+cd /data/strata-qwen4
+docker compose ps qwen4
+docker compose logs --tail 100 qwen4
+curl -fsS http://127.0.0.1:8801/health
+/opt/v100-strata/FBR-RAM-Downloader/target/release/v100-unlock status
+nvidia-smi --query-gpu=clocks.current.memory,temperature.gpu,temperature.memory,ecc.errors.corrected.volatile.total,ecc.errors.uncorrected.volatile.total --format=csv
+find runtime/benchmarks/2026-12-05 -maxdepth 2 -name summary.json -o -name REPORT.md
+```
 
 ## 先看结论
 
@@ -25,6 +75,7 @@
 7. [2026-12-04 单槽优化与证据](docs/单槽优化-2026-12-04.md)
 8. [优化版 Strata 启动 JSON 示例](deploy/strata-v100-iq3-xxs-optimized.example.json)
 9. [精简四件套（Strata 0.2.25 / IQ3_XXS）部署手册](docs/部署手册.md)
+10. [SC117 Qwen4-35B-A3B 离线部署手册](docs/Qwen4-35B-A3B-SC117-UD-Q4_K_M-离线部署.md)
 
 ## 离线包在哪里
 

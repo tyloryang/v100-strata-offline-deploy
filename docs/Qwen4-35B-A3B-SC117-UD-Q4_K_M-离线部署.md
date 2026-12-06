@@ -14,7 +14,7 @@
 | 活跃模型 ID | qwen4-35b-a3b-sc117-abliterated-ud-q4-k-m |
 | 兼容别名 | qwen4-35b-a3b-ud-q4-k-m |
 | 端口 / 网络 | TCP 8801，Compose 使用 host 网络 |
-| 运行配置 | 最大上下文 229376，KV resident 20480，4 路并行 |
+| 运行配置 | 最大上下文 229376，KV resident 20480，3 路并行（2026-12-05 现场配置核验） |
 
 离线机必须已有可用的 NVIDIA 驱动、Docker Engine 和 NVIDIA Container Runtime。下面的模型归档和镜像归档不包含宿主机驱动、Docker 安装包或 NVIDIA Container Toolkit。若归档和解压目录都放在 /data，建议至少预留 150 GiB；若归档保存在外部介质，/data 仍应留出约 80 GiB 放运行目录、PLE 权重和导入后的镜像。
 
