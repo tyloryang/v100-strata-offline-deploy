@@ -39,7 +39,33 @@
 └── Qwen4-35B-A3B-UD-Q4_K_M-00002-of-00002.gguf  # PLE
 ```
 
-本仓库保存文档，不包含模型权重、离线镜像或运行密钥。离线部署所需文件为 `strata-qwen4.tgz`、`strata-qwen4-ple.tar`、`strata-qwen4-image.tar` 和校验清单 `SHA256SUMS`。其中 `strata-qwen4.tgz` 使用 XZ 格式，按手册用 `tar -xJpf` 解压；归档在完整写入后校验。
+Git 仓库保存文档，模型权重和离线镜像需要另行准备。SC117 离线部署所需文件为 `strata-qwen4.tgz`、`strata-qwen4-ple.tar`、`strata-qwen4-image.tar` 和校验清单 `SHA256SUMS`。其中 `strata-qwen4.tgz` 使用 XZ 格式，按手册用 `tar -xJpf` 解压；归档在完整写入后校验。
+
+## GitHub Release 离线附件
+
+附件上传到 [GitHub Releases](https://github.com/tyloryang/v100-strata-offline-deploy/releases)。截至 2026-12-06，Release 仍为草稿，大文件正在上传；下表列出本次准备的附件，最终以 Release 页面上传完成的文件为准。
+
+| 附件 | 作用 |
+|---|---|
+| `strata-upgrade-0227.tar.gz` | Strata 0.2.27 升级目录归档，包含源码和构建产物；用于恢复该版本的引擎及工具。 |
+| `strata-v100-runtime.tar.gz.part001`、`.part002`、`.part003` | V100 运行时归档的三个分卷，包含运行配置、Compose 文件及 MTP 等运行文件。合并后得到 `strata-v100-runtime.tar.gz`。这是 V100 通用运行时，部署 SC117 还需要其专用运行目录。 |
+| `strata-v100-toolchain.tar.part001`、`.part002` | 工具链 Docker 镜像归档的两个分卷，合并后得到 `strata-v100-toolchain.tar`，可用 `docker load` 导入 `local/strata-v100-toolchain:cuda12.2`。SC117 手册使用的镜像另行准备。 |
+| `v100-strata-opt.tar.gz` | V100 频率工具、FBR 源码与二进制、离线 Rust 工具链及带宽测试脚本，解压目标为 `/opt`。 |
+| `v100-offline-deploy.md` | V100 通用工具链和运行时的离线部署手册；其中具体版本和文件名需要与实际附件核对。 |
+| `qwen4-sc117-offline-deploy.md` | SC117 模型的离线部署手册，包括专用运行目录、PLE 和镜像的校验与启动步骤。 |
+| `SHA256SUMS` | 上传附件及分卷的 SHA-256 清单，用于下载后检查文件是否完整。 |
+| `SHA256SUMS.original` | 合并后四个归档的 SHA-256 清单；运行时对应脱敏版归档。 |
+
+SC117 所需的 `strata-qwen4.tgz`、`strata-qwen4-ple.tar`、`strata-qwen4-image.tar` 和 GGUF 模型权重不在本次附件中，需另外准备。运行时归档的 `config-mtp.json` 和 `config-v0.2.25.json` 中的 API 密钥已替换成占位符，部署时需设置自己的密钥。
+
+下载全部附件到同一目录后，在 Linux 上校验并合并分卷：
+
+```bash
+sha256sum -c SHA256SUMS
+cat strata-v100-runtime.tar.gz.part001 strata-v100-runtime.tar.gz.part002 strata-v100-runtime.tar.gz.part003 > strata-v100-runtime.tar.gz
+cat strata-v100-toolchain.tar.part001 strata-v100-toolchain.tar.part002 > strata-v100-toolchain.tar
+sha256sum -c SHA256SUMS.original
+```
 
 ## 启动与检查
 
